@@ -12,7 +12,7 @@ GROUPS = [
     ("important", "Importanti"),
     ("reply", "Da rispondere"),
     ("info", "Da sapere"),
-    ("ads", "Pubblicità"),
+    ("skip", "Non necessarie"),
 ]
 
 # Written here because Python's own names depend on the computer's language.

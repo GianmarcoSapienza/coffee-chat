@@ -7,7 +7,7 @@ from datetime import date
 from src import config
 from src.checks import drop_invented_deadline, pair_all
 from src.cleaner import clean_body
-from src.mail_source import load_fake_emails
+from src.mail_source import load_json_emails
 from src.models import Email, MailSummary
 from src.page import open_page, render_page, save_page
 from src.summarizer import OllamaNotReady, check_ollama, summarize
@@ -36,7 +36,7 @@ def main() -> None:
     # The Windows console is not always UTF-8 and would crash on some characters.
     sys.stdout.reconfigure(encoding="utf-8")
 
-    emails = load_fake_emails(config.FAKE_EMAILS_PATH)
+    emails = load_json_emails(config.FAKE_EMAILS_PATH)
 
     if args.list:
         for email in emails:

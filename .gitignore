@@ -229,3 +229,4 @@ credentials*.json
 token*
 SPIEGAZIONE.md
 .DS_Store
+data/public/

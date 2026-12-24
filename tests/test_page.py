@@ -25,7 +25,7 @@ def render(pairs, notice=None):
 
 
 def test_every_email_is_on_the_page_once():
-    kinds = ["important", "reply", "info", "ads", None]
+    kinds = ["important", "reply", "info", "skip", None]
     html = render([make_pair(i, kind) for i, kind in enumerate(kinds)])
     assert all(html.count(f"Sender{i}") == 1 for i in range(5))
     assert "Non riassunta" in html

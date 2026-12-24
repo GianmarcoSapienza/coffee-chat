@@ -6,8 +6,8 @@ Full plan, data shapes, metrics and phases: PROJECT.md. Read the current phase
 before starting it.
 
 ## Status
-Current: Phase 4 - Gmail
-Next:    Phase 5 - every morning
+Current: Phase 3b - real data (goals not reached yet)
+Next:    Phase 4 - Gmail
 
 Update these two lines and tick the box in PROJECT.md when a phase is done.
 
@@ -47,6 +47,8 @@ Update these two lines and tick the box in PROJECT.md when a phase is done.
 - Gmail scope: gmail.readonly and nothing else.
 - Never save, log or print the text of real emails. Never use them in tests,
   examples, commits or screenshots.
+- Exception: the public datasets in data/public/ can be saved and read locally.
+  Never commit or quote them.
 - Do not open or read my real emails yourself. In Phase 4 I run the program and
   tell you what I see.
 - Free and local only: Ollama. No external AI service.

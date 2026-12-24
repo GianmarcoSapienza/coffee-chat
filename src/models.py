@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-Priority = Literal["important", "reply", "info", "ads"]
+Priority = Literal["important", "reply", "info", "skip"]
 
 
 class Email(BaseModel):

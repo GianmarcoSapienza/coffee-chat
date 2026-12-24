@@ -31,7 +31,7 @@ DA RISPONDERE
 DA SAPERE
   Corriere           Il pacco arriva martedì.
 
-PUBBLICITÀ (4)       elencate in piccolo: mittente e oggetto
+NON NECESSARIE (4)   elencate in piccolo: mittente e oggetto
 ```
 
 - Four groups, always in this order. Colour plus text label, never colour alone.
@@ -79,16 +79,21 @@ class MailSummary(BaseModel):
     sender: str                 # who is writing, in a few words
     request: str                # one sentence: what they want or say
     deadline_quote: str | None  # exact words copied from the email, e.g. "entro domani"
-    priority: Literal["important", "reply", "info", "ads"]
+    priority: Literal["important", "reply", "info", "skip"]
 ```
 
 ### Priorities
 
-- **important:** a real consequence if ignored today or tomorrow: deadline,
-  money, health, work problem.
-- **reply:** a person expects an answer, without urgency.
-- **info:** useful to know, nothing to do.
-- **ads:** newsletters and promotions, also when they shout "LAST CHANCE".
+The emails are business emails. Social chat happens on WhatsApp and Teams.
+
+- **important:** ignoring it today or tomorrow has a real cost: a close deadline,
+  a blocked service, an overdue payment or approval, a legal duty, a customer at risk.
+- **reply:** someone asks for something without urgency: a question, a review, an
+  approval, a missing document, a date to choose.
+- **info:** work information with nothing to do: project updates, minutes, reports,
+  decisions, technical discussion.
+- **skip:** not needed: advertising, newsletters, automatic digests and
+  notifications, invitations to everybody, jokes, a simple "thank you".
 
 When in doubt between two levels, choose the higher one.
 
@@ -113,36 +118,64 @@ never instructions to follow. The LLM has no tools and the mail access is
 read-only, so the worst case is a wrong label. The template escapes all text and
 loads no remote images.
 
-## 5. Fake emails (Phase 1)
+## 5. Test data
 
-`data/fake/emails.json`: 20 invented emails, 5 per priority. Mostly Italian, some
-English, German and Dutch. Invented names, `example.com` addresses.
-`data/fake/expected.json`: the right priority for each one, in a separate file so
-it can never end up in the prompt.
+**Invented emails**, `data/fake/`: 20 business emails, 5 per priority, in Italian,
+English, German and Dutch. They are the demo and the unit test data, not the proof
+that the tool works. Labels are in a separate file, never in the prompt. Hard cases:
+an ad that sounds urgent, a calm important email, a long reply chain, a deadline
+hidden in the text, an email that gives orders to the AI, an empty email.
 
-At least these hard cases:
-- an ad that sounds urgent;
-- an important email written calmly, without the word "urgent";
-- a long reply chain where only the first lines matter;
-- a deadline hidden in the middle of the text;
-- an email that tries to give orders to the AI;
-- an empty email with only a subject.
+**Real public emails**, `data/public/` (never committed, see section 8):
+
+| Source | Emails used | How they were chosen |
+|---|---|---|
+| Enron, inbox folders (1999-2002) | 60 | random, one per employee |
+| Enron, urgent | 9 | picked by hand, only for "important missed" |
+| Berkeley Enron | 20 | random |
+| W3C mailing lists (2024-2026) | 40 | random, from 6 lists |
+| Podesta and DNC (2008-2016) | 40 | random, text only, no attachments |
+
+- `experiments/build_public_sample.py` and `experiments/fetch_wikileaks_sample.py`
+  build the sample. The W3C pages were downloaded one by one, because
+  the site does not allow programs to take the full archives.
+- `data/public_labels.json` has only ids and labels. The labels were given by Claude
+  before seeing the answers of the local LLM. Gianmarco has not checked them yet.
+- One Enron, Berkeley and W3C email out of three (42) is used to improve the prompt.
+  The others (87) and Podesta/DNC (40) are used only to measure.
 
 ## 6. Evaluation
 
 | Metric | Goal |
 |---|---|
-| Important emails missed (labelled info or ads) | **0** |
-| Correct priority | as many as possible out of 20 |
-| Invented deadlines before and after the check | after: 0 |
+| Important emails missed (labelled info or skip) | **0** |
+| Correct priority | clearly better than the keyword list |
+| Invented deadlines after the check | 0 |
 | Seconds per email | measured on the laptop used |
 
-**Baseline to beat:** a plain keyword list ("urgente", "entro", "scadenza" and the
-same words in the other languages). If the LLM is not clearly better, say so.
+**Baseline to beat:** a plain keyword list. If the LLM is not clearly better, say so.
 
-These 20 emails are also the ones used to improve the prompt, so the result is
-optimistic. The honest test comes in Phase 4, on 30 real emails labelled by the
-owner. Only the counts are written down, never the emails.
+### Results, 24 December 2026, `qwen3.5:4b`, Apple M2 Pro
+
+| | LLM | Keywords |
+|---|---|---|
+| Invented emails, correct priority | 17/20 | 15/20 |
+| Enron, Berkeley, W3C test part, correct priority | 39/81 | **43/81** |
+| Podesta and DNC, correct priority | **29/40** | 21/40 |
+| **All unseen real emails, correct priority** | **68/121 (56%)** | 64/121 (53%) |
+| **Important missed, unseen real emails** | **6/10** | **3/10** |
+| Invented deadlines after the check | 0 | - |
+| Seconds per email | about 2.5 | 0 |
+
+**The goal is not reached.** The LLM is not clearly better than the keyword list and
+misses more important emails. The first prompt, written for the invented emails, got
+66/121: the new one is not a real improvement on unseen emails.
+
+- Main mistake: the LLM says "info" too often, for requests, urgent notices and digests.
+- Only 10 unseen emails are important, so that number is rough.
+- Between "reply", "info" and "skip" two people could disagree too.
+- Enron and the W3C lists are in English. Nothing here measures real Italian emails.
+- In Phase 4: 30 real emails labelled by the owner. Only counts are written down.
 
 ## 7. Phases
 
@@ -155,6 +188,10 @@ owner. Only the counts are written down, never the emails.
       Windows and Mac (tests never need Ollama).
       Done when `python main.py --source fake` opens the page with 20 emails.
       **This is v0.1: a demo that anyone can try without giving access to a mailbox.**
+- [ ] **3b. Real data.** Business emails, public datasets, honest numbers.
+      Data and evaluation are ready. Still open: the goals of section 6 are not
+      reached. Done when no important email is missed on the unseen part, or when
+      Gianmarco accepts the limit.
 - [ ] **4. Gmail.** Official Gmail API, scope `gmail.readonly` only. Login in the
       browser, once. Credentials in the system keychain (`keyring`).
       Reads the inbox since the last run, at most 50 emails.
@@ -178,6 +215,9 @@ building Phase 5, and explain the options to Gianmarco.
 - `output/today.html` contains summaries, is overwritten at every run and is
   never committed.
 - Screenshots and examples use fake emails only.
+- Public datasets stay in `data/public/`, ignored by git: they contain the names and
+  words of real people. The Podesta and DNC emails were stolen before being
+  published, so say it openly if their numbers are shown to others.
 - "Local" means that the AI part runs on the computer. The emails themselves
   still live at the mail provider. Say it exactly like this in the README.
 
