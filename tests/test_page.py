@@ -1,70 +1,51 @@
 """Tests for the page."""
 
-from datetime import date, datetime
-
-import pytest
+from datetime import datetime
 
 from src import config, page
-from src.models import Email, MailSummary
+from src.models import Email
 
 
-def make_pair(number: int, priority: str | None, quote: str | None = None, **changes):
-    """One email with its summary, or without if priority is None."""
+def make_email(number: int, **changes) -> Email:
     fields = {"id": str(number), "sender_name": f"Sender{number}", "body": "",
               "sender_address": "a@example.com", "subject": f"Subject{number}",
-              "received_at": datetime(2026, 12, 10, number)}
-    email = Email(**(fields | changes))
-    if priority is None:
-        return email, None
-    return email, MailSummary(sender="x", request=f"Request{number}", deadline_quote=quote,
-                              priority=priority)
+              "received_at": datetime(2026, 12, number, 9)}
+    return Email(**(fields | changes))
 
 
-def render(pairs, notice=None):
-    return page.render_page(pairs, config.TEMPLATE_PATH, date(2026, 12, 24), notice)
+def render(emails, summaries=None, notice=None):
+    return page.render_page(emails, summaries or {}, config.TEMPLATE_PATH, notice)
 
 
-def test_every_email_is_on_the_page_once():
-    kinds = ["important", "reply", "info", "skip", None]
-    html = render([make_pair(i, kind) for i, kind in enumerate(kinds)])
-    assert all(html.count(f"Sender{i}") == 1 for i in range(5))
-    assert "Non riassunta" in html
+def test_every_email_is_on_the_page_once_even_without_summary():
+    html = render([make_email(1), make_email(2)], {"1": "Anna moves the meeting."})
+    assert html.count("Sender1") == html.count("Sender2") == 1
+    assert "Anna moves the meeting." in html
+    assert html.count("Not summarised") == 1
 
 
-def test_groups_are_always_there_in_order():
-    html = render([])
-    places = [html.index(f"{title} (0)") for _, title in page.GROUPS]
+def test_emails_are_grouped_by_day_newest_first():
+    same_day = make_email(3, received_at=datetime(2026, 12, 2, 18))
+    html = render([make_email(1), make_email(2), same_day])
+    assert html.count("<h2>") == 2
+    places = [html.index(text) for text in
+              ("Wednesday 2 December 2026", "Sender3", "Sender2", "Tuesday 1 December", "Sender1")]
     assert places == sorted(places)
 
 
-def test_newest_email_comes_first():
-    html = render([make_pair(1, "info"), make_pair(2, "info")])
-    assert html.index("Sender2") < html.index("Sender1")
+def test_notice_is_shown():
+    assert "Ollama is not running." in render([], notice="Ollama is not running.")
 
 
-def test_deadline_notice_and_date_are_shown():
-    html = render([make_pair(1, "important", "entro domani")], "Ollama non è acceso.")
-    assert "entro domani" in html and "Ollama non è acceso." in html
-    assert "giovedì 24 dicembre" in html
-
-
-def test_html_inside_an_email_is_escaped():
-    html = render([make_pair(1, "info", subject="<script>x</script>", sender_name="<img src=y>")])
+def test_html_inside_an_email_or_summary_is_escaped():
+    html = render([make_email(1, subject="<script>x</script>")], {"1": "<img src=y>"})
     assert "<script" not in html and "<img" not in html
 
 
-@pytest.mark.parametrize(
-    ("total", "important", "unread", "text"),
-    [
-        (0, 0, 0, "Buongiorno, nessuna mail nuova."),
-        (1, 1, 0, "Buongiorno, 1 mail nuova. 1 è importante."),
-        (7, 2, 1, "Buongiorno, 7 mail nuove. 2 sono importanti."),
-        (3, 0, 0, "Buongiorno, 3 mail nuove. Nessuna importante."),
-        (3, 0, 2, "Buongiorno, 3 mail nuove. 2 da aprire."),
-    ],
-)
-def test_greeting(total, important, unread, text):
-    assert page.greeting(total, important, unread) == text
+def test_greeting():
+    assert page.greeting(0) == "Good morning, no new emails."
+    assert page.greeting(1) == "Good morning, 1 new email."
+    assert page.greeting(7) == "Good morning, 7 new emails."
 
 
 def test_page_is_saved_and_opened(tmp_path, monkeypatch):

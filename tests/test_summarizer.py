@@ -28,30 +28,26 @@ def use_answer(monkeypatch, answer):
     monkeypatch.setattr(summarizer.ollama, "Client", FakeClient)
 
 
-def test_good_answer(monkeypatch):
-    use_answer(monkeypatch, '{"sender": "Marco", "request": "Vuole la fattura.", '
-                            '"deadline_quote": null, "priority": "important"}')
-    assert summarizer.summarize(EMAIL, "text", "m", "Italian").priority == "important"
+def test_answer_is_put_on_one_line(monkeypatch):
+    use_answer(monkeypatch, " Marco asks for\nthe invoice. ")
+    assert summarizer.summarize(EMAIL, "text", "m", "English") == "Marco asks for the invoice."
 
 
-@pytest.mark.parametrize(
-    "answer",
-    ["", "not json", '{"sender": "x"}', ConnectionError(), ollama.ResponseError("boom")],
-)
-def test_bad_answer_gives_none(monkeypatch, answer):
+@pytest.mark.parametrize("answer", ["", " \n", ConnectionError(), ollama.ResponseError("boom")])
+def test_failure_gives_none(monkeypatch, answer):
     use_answer(monkeypatch, answer)
-    assert summarizer.summarize(EMAIL, "text", "m", "Italian") is None
+    assert summarizer.summarize(EMAIL, "text", "m", "English") is None
 
 
 def test_email_goes_in_the_user_message_and_language_in_the_rules():
-    system, user = summarizer.build_messages(EMAIL, "", "Italian")
-    assert "Italian" in system["content"] and "Marco" not in system["content"]
+    system, user = summarizer.build_messages(EMAIL, "", "English")
+    assert "English" in system["content"] and "Marco" not in system["content"]
     assert "Fattura" in user["content"] and "only the subject" in user["content"]
 
 
 @pytest.mark.parametrize(
     ("error", "text"),
-    [(ConnectionError(), "non è acceso"), (ollama.ResponseError("x", 404), "ollama pull m")],
+    [(ConnectionError(), "not running"), (ollama.ResponseError("x", 404), "ollama pull m")],
 )
 def test_clear_message_when_ollama_is_not_ready(monkeypatch, error, text):
     def fail(_):

@@ -1,19 +1,19 @@
 # Before Coffee
 
-Local tool that reads new emails, summarises them with a local LLM and opens one
-HTML page in the browser, most important first.
+Local tool that reads new emails, writes a one-sentence summary of each with a local
+LLM and opens one HTML page in the browser, by day. It does not sort by importance.
 Full plan, data shapes, metrics and phases: PROJECT.md. Read the current phase
 before starting it.
 
 ## Status
-Current: Phase 3b - real data (goals not reached yet)
-Next:    Phase 4 - Gmail
+Current: Phase 4 - Gmail
+Next:    Phase 5 - every morning
 
 Update these two lines and tick the box in PROJECT.md when a phase is done.
 
 ## How to work with me
 - Reply in Italian, in simple words. Code, comments, docs and commits in English.
-  Text shown on the page: Italian.
+  Text shown on the page and summaries: English for now.
 - Do Phases 1 to 3 in one go, without waiting for my ok in between. After each
   phase: run its "Done when" check, fix what fails, commit, and tell me in 3 lines
   what works now.
@@ -39,9 +39,8 @@ Update these two lines and tick the box in PROJECT.md when a phase is done.
 
 ## Rules that must never break
 - Every email received appears on the page, even when the summary fails.
-- A deadline is shown only if its exact words are in the email.
-- Expected labels are used only by experiments/run_eval.py, never in the prompt.
-- Report the numbers you actually get, even if the keyword baseline wins.
+- No example sentences in the prompt: the model copies them into real summaries.
+- Report the numbers you actually get.
 
 ## Privacy
 - Gmail scope: gmail.readonly and nothing else.
