@@ -54,16 +54,17 @@ def test_html_inside_an_email_is_escaped():
 
 
 @pytest.mark.parametrize(
-    ("total", "important", "text"),
+    ("total", "important", "unread", "text"),
     [
-        (0, 0, "Buongiorno, nessuna mail nuova."),
-        (1, 1, "Buongiorno, 1 mail nuova. 1 è importante."),
-        (7, 2, "Buongiorno, 7 mail nuove. 2 sono importanti."),
-        (3, 0, "Buongiorno, 3 mail nuove. Nessuna importante."),
+        (0, 0, 0, "Buongiorno, nessuna mail nuova."),
+        (1, 1, 0, "Buongiorno, 1 mail nuova. 1 è importante."),
+        (7, 2, 1, "Buongiorno, 7 mail nuove. 2 sono importanti."),
+        (3, 0, 0, "Buongiorno, 3 mail nuove. Nessuna importante."),
+        (3, 0, 2, "Buongiorno, 3 mail nuove. 2 da aprire."),
     ],
 )
-def test_greeting(total, important, text):
-    assert page.greeting(total, important) == text
+def test_greeting(total, important, unread, text):
+    assert page.greeting(total, important, unread) == text
 
 
 def test_page_is_saved_and_opened(tmp_path, monkeypatch):

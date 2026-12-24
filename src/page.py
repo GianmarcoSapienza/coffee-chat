@@ -21,11 +21,14 @@ MONTHS = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio"
           "agosto", "settembre", "ottobre", "novembre", "dicembre"]
 
 
-def greeting(total: int, important: int) -> str:
+def greeting(total: int, important: int, unread: int) -> str:
     """The first line of the page."""
     if total == 0:
         return "Buongiorno, nessuna mail nuova."
     mails = "1 mail nuova" if total == 1 else f"{total} mail nuove"
+    if important == 0 and unread:
+        # Nobody judged these emails, so "none is important" could be false.
+        return f"Buongiorno, {mails}. {unread} da aprire."
     if important == 0:
         return f"Buongiorno, {mails}. Nessuna importante."
     verb = "è importante" if important == 1 else "sono importanti"
@@ -44,13 +47,14 @@ def render_page(
         (key, title, [(e, s) for e, s in newest_first if s and s.priority == key])
         for key, title in GROUPS
     ]
+    unread = [e for e, s in newest_first if s is None]
     # autoescape: an email must never be able to add its own HTML to the page.
     template = Environment(autoescape=True).from_string(template_path.read_text(encoding="utf-8"))
     return template.render(
-        greeting=greeting(len(pairs), len(groups[0][2])),
+        greeting=greeting(len(pairs), len(groups[0][2]), len(unread)),
         today=f"{DAYS[today.weekday()]} {today.day} {MONTHS[today.month - 1]}",
         notice=notice,
-        unread=[e for e, s in newest_first if s is None],
+        unread=unread,
         groups=groups,
     )
 
