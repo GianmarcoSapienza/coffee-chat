@@ -113,5 +113,3 @@ people. The Podesta and DNC emails were stolen before being published. The sorti
 version, with its evaluation code and labels, is in the history at commit
 [`45c592b`](https://github.com/GianmarcoSapienza/coffee-chat/tree/45c592b).
 The original plan is in [PROJECT.md](PROJECT.md).
-
-Built with [Claude Code](https://claude.com/claude-code).
