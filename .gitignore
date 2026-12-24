@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Before Coffee
+.coffeechatvenv/
+output/
+credentials*.json
+token*
+SPIEGAZIONE.md
+.DS_Store
