@@ -151,7 +151,7 @@ owner. Only the counts are written down, never the emails.
 - [x] **2. Summaries.** Cleaner, summarizer, checks, evaluation.
       Done when all 20 have a summary and `experiments/run_eval.py` prints the
       table of section 6, LLM next to the keyword baseline.
-- [ ] **3. Page.** Template, browser opening, tests on GitHub Actions for both
+- [x] **3. Page.** Template, browser opening, tests on GitHub Actions for both
       Windows and Mac (tests never need Ollama).
       Done when `python main.py --source fake` opens the page with 20 emails.
       **This is v0.1: a demo that anyone can try without giving access to a mailbox.**

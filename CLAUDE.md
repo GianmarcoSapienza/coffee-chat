@@ -6,8 +6,8 @@ Full plan, data shapes, metrics and phases: PROJECT.md. Read the current phase
 before starting it.
 
 ## Status
-Current: Phase 3 - page
-Next:    Phase 4 - Gmail
+Current: Phase 4 - Gmail
+Next:    Phase 5 - every morning
 
 Update these two lines and tick the box in PROJECT.md when a phase is done.
 
