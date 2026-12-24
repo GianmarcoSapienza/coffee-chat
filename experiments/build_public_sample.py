@@ -10,7 +10,7 @@ import json
 import re
 import sys
 import tarfile
-from datetime import datetime
+from datetime import datetime, timezone
 from email import policy
 from email.utils import parseaddr, parsedate_to_datetime
 from pathlib import Path
@@ -97,7 +97,8 @@ def read_w3c() -> list[dict]:
             "sender_address": path.name.split("_")[0] + "@w3.org",
             "subject": soup.h1.get_text(),
             "body": soup.find(class_="body").get_text(),
-            "received_at": datetime.strptime("".join(sent.groups()), "%Y%m%d%H%M%S").isoformat(),
+            "received_at": datetime.strptime("".join(sent.groups()), "%Y%m%d%H%M%S").replace(
+                tzinfo=timezone.utc).isoformat(),
         })
     return mails
 
