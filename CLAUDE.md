@@ -6,8 +6,8 @@ Full plan, data shapes, metrics and phases: PROJECT.md. Read the current phase
 before starting it.
 
 ## Status
-Current: Phase 4 - Gmail
-Next:    Phase 5 - every morning
+Current: closed as an experiment on 24 December 2026, results in README.md
+Next:    nothing planned. Phases 4 and 5 were not built
 
 Update these two lines and tick the box in PROJECT.md when a phase is done.
 

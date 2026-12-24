@@ -1,5 +1,8 @@
 # Before Coffee
 
+> **Closed on 24 December 2026** after Phase 3. The local models tested were not reliable
+> enough to connect a real mailbox. Results: README.md.
+
 Reads your new emails every morning and opens one page with a one-sentence
 summary of each. Runs on your own computer: no email text is sent to an AI provider.
 
@@ -77,9 +80,10 @@ adding one source, without touching the rest.
 
 ## 6. What we measured (24 December 2026, Apple M2 Pro, 16 GB)
 
-**Sorting by importance was tried and removed.** On 121 unseen real emails the LLM gave
+**Sorting by importance was tried and removed.** On 121 real emails the LLM gave
 the right label to 68 and a plain keyword list to 64, and the LLM missed 6 important
-emails out of 10. A trained classifier (BERT) could come later.
+emails out of 10. The 81 from Enron and W3C were read before the prompt and the keyword
+list were final, so only the 40 from Podesta and DNC are a clean test: 29 against 21. A trained classifier (BERT) could come later.
 
 **Summaries**, the same 42 real emails, checked by Claude against the text:
 
@@ -99,15 +103,15 @@ who asks and who confirms.
 - [x] **2. Summaries.**
 - [x] **3. Page.** Tests on GitHub Actions for Windows and Mac.
       **This is v0.1: a demo without access to a mailbox.**
-- [ ] **4. Gmail.** Official Gmail API, scope `gmail.readonly` only. Login in the
+- [ ] **4. Gmail (not built).** Official Gmail API, scope `gmail.readonly` only. Login in the
       browser, once. Credentials in the system keychain (`keyring`).
       Reads only the new emails since the last run, at most 50.
       Done when the page shows today's real emails.
-- [ ] **5. Every morning.** Starts when the user logs in: LaunchAgent on Mac, Task
+- [ ] **5. Every morning (not built).** Starts when the user logs in: LaunchAgent on Mac, Task
       Scheduler on Windows. Once a day, catches up on skipped days, waits until
       Ollama is ready.
       Done when the page opens by itself after a restart.
-- [ ] **6. README.** Problem, screenshot with fake emails, numbers, 3 mistakes
+- [x] **6. README.** Problem, screenshot with fake emails, numbers, 3 mistakes
       explained, limits, "Built with Claude Code".
 
 ### Known trap in Phase 4
