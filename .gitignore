@@ -8,6 +8,7 @@ __pycache__/
 
 # Distribution / packaging
 .Python
+.coffeechatvenv/
 build/
 develop-eggs/
 dist/
