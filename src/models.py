@@ -17,3 +17,12 @@ class Email(BaseModel):
     subject: str
     body: str
     received_at: datetime
+
+
+class MailSummary(BaseModel):
+    """What the local LLM answers about one email."""
+
+    sender: str
+    request: str
+    deadline_quote: str | None
+    priority: Priority
