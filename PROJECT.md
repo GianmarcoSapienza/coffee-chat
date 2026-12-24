@@ -146,7 +146,7 @@ owner. Only the counts are written down, never the emails.
 
 ## 7. Phases
 
-- [ ] **1. Fake emails.** The two JSON files and the loader.
+- [x] **1. Fake emails.** The two JSON files and the loader.
       Done when `python main.py --source fake --list` prints 20 senders and subjects.
 - [ ] **2. Summaries.** Cleaner, summarizer, checks, evaluation.
       Done when all 20 have a summary and `experiments/run_eval.py` prints the

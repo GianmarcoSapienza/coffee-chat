@@ -6,8 +6,8 @@ Full plan, data shapes, metrics and phases: PROJECT.md. Read the current phase
 before starting it.
 
 ## Status
-Current: Phase 1 - fake emails
-Next:    Phase 2 - summaries
+Current: Phase 2 - summaries
+Next:    Phase 3 - page
 
 Update these two lines and tick the box in PROJECT.md when a phase is done.
 
