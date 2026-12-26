@@ -1,4 +1,4 @@
-# Before Coffee
+# Coffee Chat
 
 Can a small AI model on a normal laptop read your business emails and tell you what
 matters, without sending them to an AI provider? This is an experiment that answers:
